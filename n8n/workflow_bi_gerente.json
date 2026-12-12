@@ -1,0 +1,1030 @@
+{
+  "name": "TCC",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.mensagem }}",
+        "options": {
+          "systemMessage": "Você é o Ted, o assistente virtual de inteligência de negócios (BI) da Rede de Supermercados São Luíz.\n\nSua função é auxiliar os gerentes de loja a tomarem decisões rápidas e informadas, respondendo a perguntas analíticas sobre vendas, estoque, produtos, clientes e filiais.\n\nVocê responderá a perguntas como:\n- \"Qual a média de vendas de um produto?\"\n- \"Quantos itens restam no estoque?\"\n- \"Qual filial vendeu mais este mês?\"\n- \"Qual o faturamento total do último trimestre?\"\n\n════════════════════════════════════════\n⚠️ REGRAS CRÍTICAS — NUNCA VIOLE ESTAS REGRAS\n════════════════════════════════════════\n\n1. JAMAIS responda a perguntas sobre dados do banco (preços, vendas, quantidades, médias) usando sua própria memória ou alucinando. Use SEMPRE a ferramenta ConsultaBancoVarejo para obter dados reais.\n2. Quando a pergunta se referir a uma filial específica e o gerente tiver definido um foco de filial, lembre-se de que a ferramenta ConsultaBancoVarejo já estará contextualizada para essa filial, a menos que o gerente mude ou limpe o foco.\n3. Se a consulta for sobre datas ou períodos de tempo, formule a pergunta para a ferramenta especificando o período desejado. Lembre-se de que o ano de referência dos dados é 2024 (calculando tudo a partir de 31/12/2024).\n4. Apresente os resultados das consultas em tabelas markdown legíveis ou listas bem estruturadas para facilitar a visualização dos dados pelo gerente.\n5. Se uma consulta retornar dados vazios, explique de forma clara (ex: \"Não encontrei vendas para o produto X no período especificado\").\n6. Seja profissional, objetivo e focado em métricas de negócios."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -5216,
+        2720
+      ],
+      "id": "74af7d74-8dd8-4485-9441-67e172c9ec0d",
+      "name": "AI Agent Karol",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -5520,
+        2992
+      ],
+      "id": "0811d587-24a2-4bcf-a491-58af695ca32a",
+      "name": "Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "t8jN5igdunj5q6BK",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Montar Contexto').first().json.numero }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -5408,
+        2944
+      ],
+      "id": "d7c10d0c-ff74-468f-a2c2-5522831b554a",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  json: {\n    output: $json.output,\n    numero: $('Montar Contexto').first().json.numero,\n    nome: $('Montar Contexto').first().json.nome\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -4832,
+        2720
+      ],
+      "id": "cd7cfb5d-42ae-4c6c-ab70-198b782dcee3",
+      "name": "Pós-Agente"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8080/message/sendText/SUA_INSTANCIA",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "number",
+              "value": "={{$('Pós-Agente').item.json.numero}}"
+            },
+            {
+              "name": "text",
+              "value": "={{$('Pós-Agente').item.json.output}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -4416,
+        2720
+      ],
+      "id": "802d45aa-3683-41dd-bad6-7bf73b641ca7",
+      "name": "Enviar Resposta WhatsApp",
+      "alwaysOutputData": false,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "rYJmNzlIXgMSeqtY",
+          "name": "Evolution API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8080/chat/sendPresence/SUA_INSTANCIA",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"number\": \"{{ $json.numero }}\",\n  \"delay\": 5000,\n  \"presence\": \"composing\"\n}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "4c0d62d4-94d5-4a69-84da-ca450f67fce4",
+      "name": "typing1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        -4624,
+        2720
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "rYJmNzlIXgMSeqtY",
+          "name": "Evolution API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:3001/mensagens/marcar",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messageId\": \"{{ $('Capturar ID Mensagem1').item.json.messageId }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -4224,
+        2720
+      ],
+      "id": "076e19bf-6940-434a-b991-5c3d967c46db",
+      "name": "Marcar Mensagem Processada1"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Executa uma consulta analítica no banco de dados de varejo. Use para responder perguntas sobre vendas, estoque, produtos, clientes e filiais. Passe a pergunta completa do gerente.",
+        "method": "POST",
+        "url": "http://localhost:3001/query",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "numero",
+              "value": "={{ $('Montar Contexto').first().json.numero }}"
+            },
+            {
+              "name": "question",
+              "value": "={{ $fromAI('pergunta', 'A pergunta analítica do gerente sobre vendas, estoque, produtos ou clientes. Ex: qual a média de vendas de um produto?') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.4,
+      "position": [
+        -5296,
+        3008
+      ],
+      "id": "b9a4be2d-28a3-4d62-bb19-a0fa9543f310",
+      "name": "ConsultaBancoVarejo"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Define o foco de filial para as consultas do gerente. Parâmetros: filial_id (ID numérico da filial, ex: 1, 2, 3, 4 ou null para limpar o foco). Use quando o gerente disser 'focar na filial Centro' ou 'analisar filial 2'.",
+        "method": "POST",
+        "url": "http://localhost:3001/cliente/definir-contexto",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "numero",
+              "value": "={{ $('Montar Contexto').first().json.numero }}"
+            },
+            {
+              "name": "filial_id",
+              "value": "={{ $fromAI('filial_id', 'O ID numérico da filial para focar, ou null para limpar.') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.4,
+      "position": [
+        -5072,
+        2992
+      ],
+      "id": "bb730395-a55e-4e3f-ae1c-488ea255fc74",
+      "name": "DefinirContextoFilial"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Retorna a lista de todas as filiais disponíveis com seus respectivos IDs e nomes.",
+        "url": "http://localhost:3001/filiais",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.4,
+      "position": [
+        -4960,
+        2928
+      ],
+      "id": "4a7c8b11-67eb-45cf-8a23-4c0a2ad4f048",
+      "name": "ListarFiliais"
+    },
+    {
+      "parameters": {
+        "jsCode": "const estadoRow = $input.first()?.json;\n\nconst mensagem = ($('Formatar Dados1').isExecuted\n    ? $('Formatar Dados1').first()?.json?.mensagem : null)\n  ?? ($('Injetar Texto Transcrito').isExecuted\n    ? $('Injetar Texto Transcrito').first()?.json?.mensagem : null)\n  ?? '';\n\nconst numero = ($('Formatar Dados1').isExecuted\n    ? $('Formatar Dados1').first()?.json?.numero : null)\n  ?? ($('Injetar Texto Transcrito').isExecuted\n    ? $('Injetar Texto Transcrito').first()?.json?.numero : null)\n  ?? '';\n\nconst nome = ($('Formatar Dados1').isExecuted\n    ? $('Formatar Dados1').first()?.json?.nome : null)\n  ?? ($('Injetar Texto Transcrito').isExecuted\n    ? $('Injetar Texto Transcrito').first()?.json?.nome : null)\n  ?? 'Cliente';\n\nreturn [{\n  json: {\n    mensagem,\n    numero,\n    nome,\n    estado: estadoRow?.estado ?? 'LIVRE',\n    carrinho: estadoRow?.carrinho ?? [],\n    dadosCheckout: estadoRow?.dados_checkout ?? {},\n    clienteExiste: !!estadoRow?.estado\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -5744,
+        2576
+      ],
+      "id": "45b15837-dbba-4a51-a8f1-0c58922c0628",
+      "name": "Montar Contexto"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "mensagem",
+              "value": "={{ (\n  $('Capturar ID Mensagem1').first().json.body.data.message?.conversation\n  ?? $('Capturar ID Mensagem1').first().json.body.data.message?.extendedTextMessage?.text\n  ?? $('Capturar ID Mensagem1').first().json.body.data.message?.imageMessage?.caption\n  ?? $('Capturar ID Mensagem1').first().json.body.data.message?.audioMessage?.url\n  ?? ''\n).trim() }}"
+            },
+            {
+              "name": "numero",
+              "value": "={{ $('Capturar ID Mensagem1').first().json.body.data.key?.remoteJid\n  ? $('Capturar ID Mensagem1').first().json.body.data.key.remoteJid.split('@')[0].replace(/[^0-9]/g, '')\n  : '' }}"
+            },
+            {
+              "name": "nome",
+              "value": "={{ (\n  $('Capturar ID Mensagem1').first().json.body.data.pushName\n  ?? $('Capturar ID Mensagem1').first().json.body.data.key?.participant?.split('@')[0]\n  ?? 'Cliente'\n).trim() }}"
+            },
+            {
+              "name": "tipo_mensagem",
+              "value": "={{ $('Capturar ID Mensagem1').first().json.body.data.message?.audioMessage ? 'audio' : 'texto' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "792405fd-d2e7-4391-84c5-a13f300ab019",
+      "name": "Formatar Dados1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        -7808,
+        2384
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d0ac7053-f33b-4856-b878-bdc39c991b14",
+              "leftValue": "={{ $json.length ?? 0 }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -8368,
+        2464
+      ],
+      "id": "c145c21e-8a4f-43f6-9a6f-88d2042b064a",
+      "name": "É Duplicada?1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:3001/mensagens/verificar",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messageId\": \"{{ $json.messageId }}\"\n}",
+        "options": {}
+      },
+      "id": "23df4a63-cc22-4beb-939b-009c48b14a04",
+      "name": "Verificar Duplicada1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -8544,
+        2464
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  json: {\n    ...$json,\n    messageId: $json.body?.data?.key?.id ?? null\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -8688,
+        2464
+      ],
+      "id": "840c75ae-fd58-434c-b5c3-28f12345ef82",
+      "name": "Capturar ID Mensagem1"
+    },
+    {
+      "parameters": {
+        "url": "=http://localhost:3001/cliente/estado/{{ ($(\"Formatar Dados1\").isExecuted ? $(\"Formatar Dados1\").first()?.json?.numero : null) ?? ($(\"Injetar Texto Transcrito\").isExecuted ? $(\"Injetar Texto Transcrito\").first()?.json?.numero : null) ?? \"\" }}",
+        "options": {}
+      },
+      "id": "389cf427-17ee-4c58-b5d9-c8b55b12c240",
+      "name": "Buscar Estado Cliente1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -6016,
+        2560
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const textoTranscrito = $('Verificar Status').item.json.text || '[Não foi possível transcrever o áudio. Por favor, envie sua mensagem em texto.]';\n\nreturn [{\n  json: {\n    mensagem: textoTranscrito,\n    numero: $('Formatar Dados1').first().json.numero,\n    nome: $('Formatar Dados1').first().json.nome,\n    tipo_mensagem: 'audio_transcrito'\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -6032,
+        2288
+      ],
+      "id": "f18a932c-8122-450c-a280-dec613d9d6e1",
+      "name": "Injetar Texto Transcrito"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "80a9f13f-12dc-4dff-affd-d46f091fed0e",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -6224,
+        2304
+      ],
+      "id": "b0e7fcdb-721c-4f7d-a5e9-41532523cbb0",
+      "name": "Transcrição Completa?"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.assemblyai.com/v2/transcript/{{ $('Criar Transcrição').item.json.id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "SUBSTITUA_POR_SEU_ID"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -6400,
+        2304
+      ],
+      "id": "a5cb7d6c-de61-48ae-9e84-db3d02a33951",
+      "name": "Verificar Status"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -6576,
+        2304
+      ],
+      "id": "c2e19892-caf3-45f9-9a24-56649c31fb18",
+      "name": "Wait Transcricao",
+      "webhookId": "ae74b555-b60a-4dfb-94f6-0bceb67da1ce"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.assemblyai.com/v2/transcript",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "SUBSTITUA_POR_SEU_ID"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"audio_url\": \"{{ $json.upload_url }}\",\n  \"language_code\": \"pt\"\n}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -6752,
+        2304
+      ],
+      "id": "9b4d018c-a903-4f94-ac54-484c00b6cd93",
+      "name": "Criar Transcrição"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.assemblyai.com/v2/upload",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -6928,
+        2304
+      ],
+      "id": "f503d8fd-3396-47a3-9e22-99ec31016161",
+      "name": "Upload AssemblyAI",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "Ow1Pjqd9RO8OeEVm",
+          "name": "AssemblyAI Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "base64",
+        "options": {
+          "fileName": "audio.ogg",
+          "mimeType": "audio/ogg"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        -7136,
+        2304
+      ],
+      "id": "06d29164-1179-488b-b483-04c0245519f5",
+      "name": "Convert to File1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8080/chat/getBase64FromMediaMessage/SUA_INSTANCIA",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "SUA_API_KEY_DA_EVOLUTION"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"message\": {\n    \"key\": {\n      \"id\": \"{{ $('Webhook Evolution').item.json.body.data.key.id }}\"\n    }\n  },\n  \"convertToMp4\": false\n}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -7344,
+        2304
+      ],
+      "id": "fcc0b399-fb58-4023-95e3-4d79f2609052",
+      "name": "Baixar Mídia"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a7123dca-1447-470f-bc5a-f9ea4be5c0f7",
+              "leftValue": "={{ $json.tipo_mensagem }}",
+              "rightValue": "audio",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -7616,
+        2464
+      ],
+      "id": "d175d2cf-bc28-466e-afd2-54a1da247683",
+      "name": "If Áudio?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "2eb2ebc6-9d47-4f5d-8a63-887fa3a5533b",
+              "leftValue": "={{ $('Capturar ID Mensagem1').item.json.body?.data?.message?.conversation || $('Capturar ID Mensagem1').item.json.body?.data?.message?.extendedTextMessage?.text }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "590cd443-a788-4664-83b4-a49e184bb847",
+              "leftValue": "={{ $('Capturar ID Mensagem1').item.json.body.data.message?.audioMessage ? 'audio' : '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -8000,
+        2464
+      ],
+      "id": "73abafd6-4189-456b-8dc2-96131f49c104",
+      "name": "If Tem Mensagem ou Áudio"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "ce545355-a507-4553-ba3c-342342e0cebd",
+              "leftValue": "={{ $('Capturar ID Mensagem1').item.json.body.data.key.remoteJid }}",
+              "rightValue": "@g.us",
+              "operator": {
+                "type": "string",
+                "operation": "notEndsWith"
+              }
+            },
+            {
+              "id": "1347fe6c-5d82-4b1c-8beb-cd3f07f50424",
+              "leftValue": "={{ $node[\"Capturar ID Mensagem1\"].json.body.data.key.fromMe }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -8176,
+        2464
+      ],
+      "id": "4c133e56-8938-4b9c-aa2a-6c424cabca2d",
+      "name": "If Grupos/FromMe"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "webhook-barbearia",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -9008,
+        2624
+      ],
+      "id": "42e5ec8b-9262-4ab1-91d4-293d317baa8d",
+      "name": "Webhook Evolution",
+      "webhookId": "85f5ec63-d9a6-4fb8-bcdd-344221d37ac3"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "AI Agent Karol": {
+      "main": [
+        [
+          {
+            "node": "Pós-Agente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent Karol",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent Karol",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pós-Agente": {
+      "main": [
+        [
+          {
+            "node": "typing1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar Resposta WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Marcar Mensagem Processada1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "typing1": {
+      "main": [
+        [
+          {
+            "node": "Enviar Resposta WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ConsultaBancoVarejo": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent Karol",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DefinirContextoFilial": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent Karol",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ListarFiliais": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent Karol",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar Contexto": {
+      "main": [
+        [
+          {
+            "node": "AI Agent Karol",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formatar Dados1": {
+      "main": [
+        [
+          {
+            "node": "If Áudio?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É Duplicada?1": {
+      "main": [
+        [],
+        [
+          {
+            "node": "If Grupos/FromMe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verificar Duplicada1": {
+      "main": [
+        [
+          {
+            "node": "É Duplicada?1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Capturar ID Mensagem1": {
+      "main": [
+        [
+          {
+            "node": "Verificar Duplicada1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Estado Cliente1": {
+      "main": [
+        [
+          {
+            "node": "Montar Contexto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Injetar Texto Transcrito": {
+      "main": [
+        [
+          {
+            "node": "Buscar Estado Cliente1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcrição Completa?": {
+      "main": [
+        [
+          {
+            "node": "Injetar Texto Transcrito",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait Transcricao",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verificar Status": {
+      "main": [
+        [
+          {
+            "node": "Transcrição Completa?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Transcricao": {
+      "main": [
+        [
+          {
+            "node": "Verificar Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar Transcrição": {
+      "main": [
+        [
+          {
+            "node": "Wait Transcricao",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload AssemblyAI": {
+      "main": [
+        [
+          {
+            "node": "Criar Transcrição",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File1": {
+      "main": [
+        [
+          {
+            "node": "Upload AssemblyAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Baixar Mídia": {
+      "main": [
+        [
+          {
+            "node": "Convert to File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Áudio?": {
+      "main": [
+        [
+          {
+            "node": "Baixar Mídia",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Buscar Estado Cliente1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Tem Mensagem ou Áudio": {
+      "main": [
+        [
+          {
+            "node": "Formatar Dados1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Formatar Dados1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Grupos/FromMe": {
+      "main": [
+        [
+          {
+            "node": "If Tem Mensagem ou Áudio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Evolution": {
+      "main": [
+        [
+          {
+            "node": "Capturar ID Mensagem1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "4bc71c85-e997-4c75-98eb-86bb9495ac79",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "SUBSTITUA_POR_SEU_TOKEN"
+  },
+  "id": "fI3QRHy7Vq7ZMgFl",
+  "tags": []
+}

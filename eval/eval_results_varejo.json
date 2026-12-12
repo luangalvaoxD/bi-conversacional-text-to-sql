@@ -1,0 +1,39 @@
+{
+  "model": "gemini-2.5-flash",
+  "total": 50,
+  "por_categoria": {
+    "simples": {
+      "total": 20,
+      "exec_accuracy": 0.75,
+      "exact_match": 0.2,
+      "erros": []
+    },
+    "media": {
+      "total": 19,
+      "exec_accuracy": 0.3684,
+      "exact_match": 0.0,
+      "erros": []
+    },
+    "avancada": {
+      "total": 11,
+      "exec_accuracy": 0.1818,
+      "exact_match": 0.0,
+      "erros": [
+        {
+          "i": 40,
+          "q": "Qual o produto mais vendido em quantidade dentro de cada filial?",
+          "err": "PRED SQL erro: near \")\": syntax error"
+        },
+        {
+          "i": 49,
+          "q": "Qual o mês com maior faturamento em cada filial?",
+          "err": "PRED SQL erro: near \")\": syntax error"
+        }
+      ]
+    }
+  },
+  "global": {
+    "exec_accuracy": 0.48,
+    "exact_match": 0.08
+  }
+}

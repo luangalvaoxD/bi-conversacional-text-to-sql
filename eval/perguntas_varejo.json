@@ -1,0 +1,257 @@
+[
+  {
+    "categoria": "iniciante",
+    "question": "Qual é o produto mais caro do catálogo?",
+    "query": "SELECT nome_produto, preco_venda FROM produtos ORDER BY preco_venda DESC LIMIT 1"
+  },
+  {
+    "categoria": "iniciante",
+    "question": "Qual é o produto mais barato do catálogo?",
+    "query": "SELECT nome_produto, preco_venda FROM produtos ORDER BY preco_venda ASC LIMIT 1"
+  },
+  {
+    "categoria": "iniciante",
+    "question": "Quantos produtos estão cadastrados no sistema?",
+    "query": "SELECT COUNT(id) AS total_produtos FROM produtos"
+  },
+  {
+    "categoria": "iniciante",
+    "question": "Quantos clientes estão cadastrados?",
+    "query": "SELECT COUNT(id) AS total_clientes FROM clientes"
+  },
+  {
+    "categoria": "iniciante",
+    "question": "Quais filiais estão cadastradas?",
+    "query": "SELECT nome_loja FROM filiais"
+  },
+  {
+    "categoria": "iniciante",
+    "question": "Qual o total de vendas realizadas?",
+    "query": "SELECT COUNT(id) AS total_vendas FROM vendas"
+  },
+  {
+    "categoria": "iniciante",
+    "question": "Quais categorias de produto existem?",
+    "query": "SELECT DISTINCT categoria FROM produtos ORDER BY categoria"
+  },
+  {
+    "categoria": "iniciante",
+    "question": "Quantos produtos existem por categoria?",
+    "query": "SELECT categoria, COUNT(id) AS total FROM produtos GROUP BY categoria ORDER BY total DESC"
+  },
+  {
+    "categoria": "iniciante",
+    "question": "Quais são os 5 produtos mais caros?",
+    "query": "SELECT nome_produto, preco_venda FROM produtos ORDER BY preco_venda DESC LIMIT 5"
+  },
+  {
+    "categoria": "iniciante",
+    "question": "Quais produtos têm preço acima de 10 reais?",
+    "query": "SELECT nome_produto FROM produtos WHERE preco_venda > 10"
+  },
+  {
+    "categoria": "iniciante",
+    "question": "Qual o preço médio dos produtos por categoria, ordenados do maior para o menor preço médio?",
+    "query": "SELECT categoria, ROUND(AVG(preco_venda), 2) AS preco_medio FROM produtos GROUP BY categoria ORDER BY preco_medio DESC"
+  },
+  {
+    "categoria": "iniciante",
+    "question": "Qual é a data da primeira venda registrada?",
+    "query": "SELECT MIN(data_venda) AS primeira_venda FROM vendas"
+  },
+  {
+    "categoria": "iniciante",
+    "question": "Qual é a data da venda mais recente?",
+    "query": "SELECT MAX(data_venda) AS ultima_venda FROM vendas"
+  },
+  {
+    "categoria": "iniciante",
+    "question": "Quais produtos têm estoque zerado?",
+    "query": "SELECT nome_produto FROM produtos WHERE estoque = 0"
+  },
+  {
+    "categoria": "iniciante",
+    "question": "Qual o total de clientes por cidade?",
+    "query": "SELECT cidade, COUNT(id) AS total FROM clientes GROUP BY cidade ORDER BY total DESC"
+  },
+  {
+    "categoria": "iniciante",
+    "question": "Qual produto tem a maior margem de lucro?",
+    "query": "SELECT nome_produto, (preco_venda - preco_custo) AS margem FROM produtos ORDER BY margem DESC LIMIT 1"
+  },
+  {
+    "categoria": "iniciante",
+    "question": "Qual produto tem a menor margem de lucro?",
+    "query": "SELECT nome_produto, (preco_venda - preco_custo) AS margem FROM produtos ORDER BY margem ASC LIMIT 1"
+  },
+  {
+    "categoria": "iniciante",
+    "question": "Quantas vendas foram realizadas por filial?",
+    "query": "SELECT f.nome_loja, COUNT(v.id) AS total_vendas FROM vendas v JOIN filiais f ON v.id_filial = f.id GROUP BY f.nome_loja ORDER BY total_vendas DESC"
+  },
+  {
+    "categoria": "iniciante",
+    "question": "Quais clientes nunca realizaram uma compra?",
+    "query": "SELECT c.nome FROM clientes c LEFT JOIN vendas v ON c.id = v.id_cliente WHERE v.id IS NULL"
+  },
+  {
+    "categoria": "iniciante",
+    "question": "Qual o faturamento total de todas as filiais?",
+    "query": "SELECT ROUND(SUM(quantidade * preco_venda_praticado), 2) AS faturamento_total FROM itens_venda"
+  },
+  {
+    "categoria": "intermediario",
+    "question": "Qual o total de vendas por filial em valor?",
+    "query": "SELECT f.nome_loja, ROUND(SUM(i.quantidade * i.preco_venda_praticado), 2) AS total_vendas FROM vendas v JOIN filiais f ON v.id_filial = f.id JOIN itens_venda i ON v.id = i.id_venda GROUP BY f.nome_loja ORDER BY total_vendas DESC"
+  },
+  {
+    "categoria": "intermediario",
+    "question": "Qual cliente mais gastou em compras?",
+    "query": "SELECT c.nome, ROUND(SUM(i.quantidade * i.preco_venda_praticado), 2) AS total_gasto FROM vendas v JOIN clientes c ON v.id_cliente = c.id JOIN itens_venda i ON v.id = i.id_venda GROUP BY c.nome ORDER BY total_gasto DESC LIMIT 1"
+  },
+  {
+    "categoria": "intermediario",
+    "question": "Qual produto gerou maior receita total?",
+    "query": "SELECT p.nome_produto, ROUND(SUM(i.quantidade * i.preco_venda_praticado), 2) AS receita FROM itens_venda i JOIN produtos p ON i.id_produto = p.id GROUP BY p.nome_produto ORDER BY receita DESC LIMIT 1"
+  },
+  {
+    "categoria": "intermediario",
+    "question": "Qual categoria de produto mais gera receita?",
+    "query": "SELECT p.categoria, ROUND(SUM(i.quantidade * i.preco_venda_praticado), 2) AS receita_total FROM itens_venda i JOIN produtos p ON i.id_produto = p.id GROUP BY p.categoria ORDER BY receita_total DESC LIMIT 1"
+  },
+  {
+    "categoria": "intermediario",
+    "question": "Quais produtos nunca foram vendidos?",
+    "query": "SELECT p.nome_produto FROM produtos p LEFT JOIN itens_venda i ON p.id = i.id_produto WHERE i.id_produto IS NULL"
+  },
+  {
+    "categoria": "intermediario",
+    "question": "Qual o faturamento por mês?",
+    "query": "SELECT strftime('%Y-%m', v.data_venda) AS mes, ROUND(SUM(i.quantidade * i.preco_venda_praticado), 2) AS faturamento FROM vendas v JOIN itens_venda i ON v.id = i.id_venda GROUP BY mes ORDER BY mes"
+  },
+  {
+    "categoria": "intermediario",
+    "question": "Quais clientes mais compraram em número de compras?",
+    "query": "SELECT c.nome, COUNT(v.id) AS total_compras FROM vendas v JOIN clientes c ON v.id_cliente = c.id GROUP BY c.nome ORDER BY total_compras DESC"
+  },
+  {
+    "categoria": "intermediario",
+    "question": "Quais clientes fizeram mais de 5 compras?",
+    "query": "SELECT c.nome FROM vendas v JOIN clientes c ON v.id_cliente = c.id GROUP BY c.nome HAVING COUNT(v.id) > 5"
+  },
+  {
+    "categoria": "intermediario",
+    "question": "Qual o produto mais vendido em quantidade?",
+    "query": "SELECT p.nome_produto, SUM(i.quantidade) AS total_qtd FROM itens_venda i JOIN produtos p ON i.id_produto = p.id GROUP BY p.nome_produto ORDER BY total_qtd DESC LIMIT 1"
+  },
+  {
+    "categoria": "intermediario",
+    "question": "Qual o total de itens vendidos por produto?",
+    "query": "SELECT p.nome_produto, SUM(i.quantidade) AS total_itens FROM itens_venda i JOIN produtos p ON i.id_produto = p.id GROUP BY p.nome_produto ORDER BY total_itens DESC"
+  },
+  {
+    "categoria": "intermediario",
+    "question": "Qual filial teve o maior faturamento médio por venda?",
+    "query": "SELECT f.nome_loja, ROUND(AVG(sub.total), 2) AS media_por_venda FROM (SELECT v.id, v.id_filial, SUM(i.quantidade * i.preco_venda_praticado) AS total FROM vendas v JOIN itens_venda i ON v.id = i.id_venda GROUP BY v.id, v.id_filial) sub JOIN filiais f ON sub.id_filial = f.id GROUP BY f.nome_loja ORDER BY media_por_venda DESC LIMIT 1"
+  },
+  {
+    "categoria": "intermediario",
+    "question": "Qual o ticket médio por venda?",
+    "query": "SELECT ROUND(AVG(total_venda), 2) AS ticket_medio FROM (SELECT v.id, SUM(i.quantidade * i.preco_venda_praticado) AS total_venda FROM vendas v JOIN itens_venda i ON v.id = i.id_venda GROUP BY v.id)"
+  },
+  {
+    "categoria": "intermediario",
+    "question": "Quais produtos tiveram mais de 500 unidades vendidas no total, com a respectiva quantidade total vendida, ordenados de forma decrescente?",
+    "query": "SELECT p.nome_produto, SUM(i.quantidade) AS total FROM itens_venda i JOIN produtos p ON i.id_produto = p.id GROUP BY p.nome_produto HAVING SUM(i.quantidade) > 500 ORDER BY total DESC"
+  },
+  {
+    "categoria": "intermediario",
+    "question": "Qual o total de receita gerada por clientes do sexo feminino?",
+    "query": "SELECT ROUND(SUM(i.quantidade * i.preco_venda_praticado), 2) AS receita FROM vendas v JOIN clientes c ON v.id_cliente = c.id JOIN itens_venda i ON v.id = i.id_venda WHERE c.sexo = 'F'"
+  },
+  {
+    "categoria": "intermediario",
+    "question": "Qual o dia com o maior número de vendas e qual foi essa quantidade?",
+    "query": "SELECT data_venda, COUNT(id) AS total FROM vendas GROUP BY data_venda ORDER BY total DESC LIMIT 1"
+  },
+  {
+    "categoria": "intermediario",
+    "question": "Quais clientes compraram produtos da categoria Bebidas?",
+    "query": "SELECT DISTINCT c.nome FROM clientes c JOIN vendas v ON c.id = v.id_cliente JOIN itens_venda i ON v.id = i.id_venda JOIN produtos p ON i.id_produto = p.id WHERE p.categoria = 'Bebidas' ORDER BY c.nome"
+  },
+  {
+    "categoria": "intermediario",
+    "question": "Qual o total de desconto concedido por filial?",
+    "query": "SELECT f.nome_loja, ROUND(SUM(i.quantidade * (p.preco_venda - i.preco_venda_praticado)), 2) AS total_desconto FROM itens_venda i JOIN vendas v ON i.id_venda = v.id JOIN filiais f ON v.id_filial = f.id JOIN produtos p ON i.id_produto = p.id GROUP BY f.nome_loja ORDER BY total_desconto DESC"
+  },
+  {
+    "categoria": "intermediario",
+    "question": "Quantos produtos distintos foram vendidos por filial?",
+    "query": "SELECT f.nome_loja, COUNT(DISTINCT i.id_produto) AS produtos_distintos FROM itens_venda i JOIN vendas v ON i.id_venda = v.id JOIN filiais f ON v.id_filial = f.id GROUP BY f.nome_loja ORDER BY produtos_distintos DESC"
+  },
+  {
+    "categoria": "intermediario",
+    "question": "Qual o faturamento total por cliente?",
+    "query": "SELECT c.nome, ROUND(SUM(i.quantidade * i.preco_venda_praticado), 2) AS faturamento FROM vendas v JOIN clientes c ON v.id_cliente = c.id JOIN itens_venda i ON v.id = i.id_venda GROUP BY c.nome ORDER BY faturamento DESC"
+  },
+  {
+    "categoria": "intermediario",
+    "question": "Quantos pedidos foram realizados no mês de junho de 2024?",
+    "query": "SELECT COUNT(id) AS total_vendas FROM vendas WHERE strftime('%Y-%m', data_venda) = '2024-06'"
+  },
+  {
+    "categoria": "avancado",
+    "question": "Qual o produto mais vendido em quantidade dentro de cada filial?",
+    "query": "SELECT f.nome_loja, p.nome_produto, total_vendido FROM (SELECT v.id_filial, i.id_produto, SUM(i.quantidade) AS total_vendido, RANK() OVER (PARTITION BY v.id_filial ORDER BY SUM(i.quantidade) DESC) AS ranking FROM itens_venda i JOIN vendas v ON i.id_venda = v.id GROUP BY v.id_filial, i.id_produto) ranked JOIN filiais f ON ranked.id_filial = f.id JOIN produtos p ON ranked.id_produto = p.id WHERE ranking = 1 ORDER BY f.nome_loja"
+  },
+  {
+    "categoria": "avancado",
+    "question": "Quais produtos foram vendidos em todas as filiais?",
+    "query": "SELECT p.nome_produto FROM produtos p JOIN itens_venda i ON p.id = i.id_produto JOIN vendas v ON i.id_venda = v.id GROUP BY p.id, p.nome_produto HAVING COUNT(DISTINCT v.id_filial) = (SELECT COUNT(id) FROM filiais)"
+  },
+  {
+    "categoria": "avancado",
+    "question": "Qual a média de itens distintos por pedido em cada filial?",
+    "query": "SELECT f.nome_loja, ROUND(AVG(t1.itens_no_pedido), 2) AS media_itens_por_pedido FROM vendas v JOIN filiais f ON v.id_filial = f.id JOIN (SELECT iv.id_venda, COUNT(iv.id) AS itens_no_pedido FROM itens_venda iv GROUP BY iv.id_venda) t1 ON v.id = t1.id_venda GROUP BY f.nome_loja ORDER BY media_itens_por_pedido DESC"
+  },
+  {
+    "categoria": "avancado",
+    "question": "Quais produtos foram vendidos apenas uma vez em todo o período?",
+    "query": "SELECT p.nome_produto FROM produtos p JOIN itens_venda i ON p.id = i.id_produto GROUP BY p.id, p.nome_produto HAVING SUM(i.quantidade) = 1"
+  },
+  {
+    "categoria": "avancado",
+    "question": "Quais clientes realizaram compras em mais de uma filial?",
+    "query": "SELECT c.nome FROM clientes c JOIN vendas v ON c.id = v.id_cliente GROUP BY c.id, c.nome HAVING COUNT(DISTINCT v.id_filial) > 1"
+  },
+  {
+    "categoria": "avancado",
+    "question": "Qual o ranking de filiais por faturamento no ano de 2024 com participação percentual de cada uma?",
+    "query": "SELECT f.nome_loja, ROUND(fat.faturamento, 2) AS faturamento, ROUND(fat.faturamento * 100.0 / SUM(fat.faturamento) OVER (), 2) AS participacao_pct FROM (SELECT v.id_filial, SUM(i.quantidade * i.preco_venda_praticado) AS faturamento FROM vendas v JOIN itens_venda i ON v.id = i.id_venda WHERE strftime('%Y', v.data_venda) = '2024' GROUP BY v.id_filial) fat JOIN filiais f ON fat.id_filial = f.id ORDER BY faturamento DESC"
+  },
+  {
+    "categoria": "avancado",
+    "question": "Quais são os 10 produtos com menor estoque total consolidado entre todas as filiais?",
+    "query": "SELECT p.nome_produto, SUM(e.quantidade_disponivel) AS estoque_total FROM estoque e JOIN produtos p ON e.id_produto = p.id GROUP BY p.id, p.nome_produto ORDER BY estoque_total ASC LIMIT 10"
+  },
+  {
+    "categoria": "avancado",
+    "question": "Qual o faturamento mensal de cada filial ao longo do ano de 2024?",
+    "query": "SELECT f.nome_loja, strftime('%Y-%m', v.data_venda) AS mes, ROUND(SUM(i.quantidade * i.preco_venda_praticado), 2) AS faturamento FROM vendas v JOIN itens_venda i ON v.id = i.id_venda JOIN filiais f ON v.id_filial = f.id WHERE strftime('%Y', v.data_venda) = '2024' GROUP BY f.nome_loja, mes ORDER BY f.nome_loja, mes"
+  },
+  {
+    "categoria": "avancado",
+    "question": "Quais clientes gastaram acima da média geral de gastos dos clientes?",
+    "query": "SELECT c.nome, ROUND(SUM(i.quantidade * i.preco_venda_praticado), 2) AS total_gasto FROM vendas v JOIN clientes c ON v.id_cliente = c.id JOIN itens_venda i ON v.id = i.id_venda GROUP BY c.id, c.nome HAVING SUM(i.quantidade * i.preco_venda_praticado) > (SELECT AVG(sub.total) FROM (SELECT SUM(i2.quantidade * i2.preco_venda_praticado) AS total FROM vendas v2 JOIN itens_venda i2 ON v2.id = i2.id_venda GROUP BY v2.id_cliente) sub) ORDER BY total_gasto DESC"
+  },
+  {
+    "categoria": "avancado",
+    "question": "Qual o mês com maior faturamento em cada filial?",
+    "query": "SELECT f.nome_loja, mes, faturamento FROM (SELECT v.id_filial, strftime('%Y-%m', v.data_venda) AS mes, SUM(i.quantidade * i.preco_venda_praticado) AS faturamento, RANK() OVER (PARTITION BY v.id_filial ORDER BY SUM(i.quantidade * i.preco_venda_praticado) DESC) AS ranking FROM vendas v JOIN itens_venda i ON v.id = i.id_venda GROUP BY v.id_filial, mes) ranked JOIN filiais f ON ranked.id_filial = f.id WHERE ranking = 1 ORDER BY f.nome_loja"
+  },
+  {
+    "categoria": "avancado",
+    "question": "Quais categorias de produto representam mais de 20% do faturamento total?",
+    "query": "SELECT p.categoria, ROUND(SUM(i.quantidade * i.preco_venda_praticado) * 100.0 / (SELECT SUM(quantidade * preco_venda_praticado) FROM itens_venda), 2) AS percentual_faturamento FROM itens_venda i JOIN produtos p ON i.id_produto = p.id GROUP BY p.categoria HAVING percentual_faturamento > 20"
+  }
+]

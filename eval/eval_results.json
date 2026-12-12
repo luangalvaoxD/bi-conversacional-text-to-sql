@@ -1,0 +1,52 @@
+{
+  "server": "http://localhost:3001",
+  "total": 51,
+  "exec_accuracy": 0.9607843137254902,
+  "sql_errors": 1,
+  "por_categoria": {
+    "iniciante": {
+      "acertos": 20,
+      "total": 20,
+      "pct": 100.0
+    },
+    "intermediario": {
+      "acertos": 20,
+      "total": 20,
+      "pct": 100.0
+    },
+    "avancado": {
+      "acertos": 9,
+      "total": 11,
+      "pct": 81.8
+    }
+  },
+  "fails": [
+    {
+      "i": 50,
+      "categoria": "avancado",
+      "question": "Qual o mês com maior faturamento em cada filial?",
+      "pred_sql": null,
+      "gold_sql": "SELECT f.nome_loja, mes, faturamento FROM (SELECT v.id_filial, strftime('%Y-%m', v.data_venda) AS mes, SUM(i.quantidade * i.preco_venda_praticado) AS faturamento, RANK() OVER (PARTITION BY v.id_filial ORDER BY SUM(i.quantidade * i.preco_venda_praticado) DESC) AS ranking FROM vendas v JOIN itens_venda i ON v.id = i.id_venda GROUP BY v.id_filial, mes) ranked JOIN filiais f ON ranked.id_filial = f.id WHERE ranking = 1 ORDER BY f.nome_loja",
+      "pred_res_sample": "Nenhum resultado",
+      "gold_res_sample": "[('Filial Centro', '2024-11', 23548.09), ('Filial Leste', '2024-03', 22088.670000000002), ('Filial Norte', '2024-03', 22806.170000000002)]"
+    },
+    {
+      "i": 51,
+      "categoria": "avancado",
+      "question": "Quais categorias de produto representam mais de 20% do faturamento total?",
+      "pred_sql": "SELECT\n  p.categoria,\n  ROUND(SUM(iv.quantidade * iv.preco_venda_praticado), 2) AS faturamento_categoria,\n  ROUND(SUM(iv.quantidade * iv.preco_venda_praticado) * 100.0 / (\n    SELECT\n      SUM(iv2.quantidade * iv2.preco_venda_praticado)\n    FROM itens_venda AS iv2\n  ), 2) AS percentual_faturamento\nFROM itens_venda AS iv\nJOIN produtos AS p\n  ON iv.id_produto = p.id\nGROUP BY\n  p.categoria\nHAVING\n  SUM(iv.quantidade * iv.preco_venda_praticado) * 100.0 / (\n    SELECT\n      SUM(iv3.quantidade * iv3.preco_venda_praticado)\n    FROM itens_venda AS iv3\n  ) > 20",
+      "gold_sql": "SELECT p.categoria, ROUND(SUM(i.quantidade * i.preco_venda_praticado) * 100.0 / (SELECT SUM(quantidade * preco_venda_praticado) FROM itens_venda), 2) AS percentual_faturamento FROM itens_venda i JOIN produtos p ON i.id_produto = p.id GROUP BY p.categoria HAVING percentual_faturamento > 20",
+      "pred_res_sample": "[{'categoria': 'Carnes', 'faturamento_categoria': 197722.5, 'percentual_faturamento': 21.23}]",
+      "gold_res_sample": "[('Carnes', 21.23)]"
+    }
+  ],
+  "errors": [
+    {
+      "i": 50,
+      "categoria": "avancado",
+      "question": "Qual o mês com maior faturamento em cada filial?",
+      "err": "HTTP 500: {\"error\":\"misuse of aggregate function SUM()\",\"question\":\"Qual o mês com maior faturamento em cada filial?\"}",
+      "sql": null
+    }
+  ]
+}
