@@ -7,7 +7,7 @@ Sistemas de Informação (2026), com avaliação medida em dataset próprio — 
 
 ## O problema
 
-No varejo, quem decide depende de quem sabe SQL. Pedido de relatório entra na fila da TI e volta dias
+Em boa parte das empresas, quem decide depende de quem sabe SQL. Pedido de relatório entra na fila da TI e volta dias
 depois, muitas vezes respondendo outra pergunta. A proposta era dar acesso direto ao dado, com o banco
 protegido: o usuário pergunta, o sistema monta a consulta, executa e devolve o resultado.
 
